@@ -1,0 +1,21 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Sequence Window Illustration</h2>
+<p>
+    Visualization of sliding window technique used to create input sequences
+    for time-series forecasting models such as LSTM and GRU.
+</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Sequence Window Illustration"
+         style="width:900px;">
+{% endif %}
+
+{% endblock %}

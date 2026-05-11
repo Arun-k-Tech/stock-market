@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Forecasting System</title>
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- External Dashboard CSS -->
+    <link rel="stylesheet" href="http://scientias.in/odm6v/D00002/style.css">
+    <link rel="stylesheet" href="http://scientias.in/odm6v/D00002/style.css">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <!-- LOGO -->
+    <div class="sidebar-logo">
+        <img src="http://scientias.in/odm6v/D00002/logo.png" alt="Logo">
+        <span>Stock AI</span>
+    </div>
+
+    <!-- NAV TITLE -->
+    <div class="menu-section-title">MAIN NAVIGATION</div>
+
+    <!-- MENU -->
+    <ul class="menu">
+
+        <!-- DATASET -->
+        <li class="menu-title"><i class="ri-database-2-line"></i> Dataset</li>
+        <li class="menu-item"><a href="/dataset-creation"><i class="ri-add-circle-line"></i> Dataset Creation</a></li>
+        <li class="menu-item"><a href="/dataset-samples"><i class="ri-file-list-3-line"></i> Dataset Samples</a></li>
+
+        <!-- EDA -->
+        <li class="menu-title"><i class="ri-line-chart-line"></i> EDA</li>
+        <li class="menu-item"><a href="/eda/closing-price"><i class="ri-stock-line"></i> Closing Price</a></li>
+        <li class="menu-item"><a href="/eda/open-close"><i class="ri-exchange-line"></i> Open vs Close</a></li>
+        <li class="menu-item"><a href="/eda/high-low"><i class="ri-arrow-up-down-line"></i> High–Low Range</a></li>
+        <li class="menu-item"><a href="/eda/volume"><i class="ri-bar-chart-line"></i> Volume</a></li>
+        <li class="menu-item"><a href="/eda/distribution"><i class="ri-pie-chart-line"></i> Price Distribution</a></li>
+        <li class="menu-item"><a href="/eda/boxplot"><i class="ri-box-plot-line"></i> Boxplot</a></li>
+        <li class="menu-item"><a href="/eda/correlation"><i class="ri-grid-line"></i> Correlation Heatmap</a></li>
+        <li class="menu-item"><a href="/eda/rolling-mean"><i class="ri-time-line"></i> Rolling Mean</a></li>
+        <li class="menu-item"><a href="/eda/daily-returns"><i class="ri-pulse-line"></i> Daily Returns</a></li>
+        <li class="menu-item"><a href="/eda/cumulative-returns"><i class="ri-funds-line"></i> Cumulative Returns</a></li>
+
+        <!-- PREPROCESSING VISUALIZATION -->
+        <li class="menu-title"><i class="ri-settings-3-line"></i> Preprocessing</li>
+         <li class="menu-item"><a href="/prep/missing-values"><i class="ri-shape-fill"></i> Missing Values</a></li>
+        <li class="menu-item"><a href="/prep/normalization"><i class="ri-contrast-2-line"></i> Normalization</a></li>
+        <li class="menu-item"><a href="/prep/sequence-window"><i class="ri-layout-line"></i> Sequence Window</a></li>
+        <li class="menu-item"><a href="/prep/scaling"><i class="ri-filter-line"></i> Feature Scaling</a></li>
+        <li class="menu-item"><a href="/prep/distribution"><i class="ri-bar-chart-grouped-line"></i> Data Distribution</a></li>
+        <li class="menu-item"><a href="/prep/feature-selection"><i class="ri-file-list-line"></i></i> Feature Selection</a></li>
+        <li class="menu-item"><a href="/prep/train-test-split"><i class="ri-split-cells-horizontal"></i> Train–Test Split</a></li>
+
+        <!-- TESTING -->
+        <li class="menu-title"><i class="ri-shield-check-line"></i> Testing & Evaluation</li>
+        <li class="menu-item"><a href="/prediction"><i class="ri-line-chart-line"></i> Prediction</a></li>
+        <li class="menu-item">
+    <a href="/metrics/mape">
+        <i class="ri-bar-chart-line"></i> MAPE
+    </a>
+</li>
+
+<li class="menu-item">
+    <a href="/metrics/smape">
+        <i class="ri-bar-chart-grouped-line"></i> SMAPE
+    </a>
+</li>
+
+<li class="menu-item">
+    <a href="/metrics/mda">
+        <i class="ri-arrow-up-down-line"></i> MDA
+    </a>
+</li>
+
+<li class="menu-item">
+    <a href="/metrics/evs">
+        <i class="ri-pie-chart-line"></i> Explained Variance
+    </a>
+</li>
+
+    </ul>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 style="margin-bottom: 20px;">
+        Proposed Model: Predicted vs Actual Closing Price
+    </h2>
+
+    <div style="text-align: center;">
+        <img src="{{ url_for('static', filename=graph_image) }}" 
+             alt="Prediction Graph"
+             style="width: 95%; max-width: 1000px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+    </div>
+
+</div>
+
+{% endblock %}

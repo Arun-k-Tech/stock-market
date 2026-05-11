@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Closing Price Over Time</h2>
+<p>Visualization of stock closing price across the selected time range.</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <div style="margin-top:20px;">
+        <img src="{{ url_for('static', filename=graph_image) }}"
+             alt="Closing Price Plot"
+             style="width:100%; max-width:900px;">
+    </div>
+{% endif %}
+
+{% endblock %}

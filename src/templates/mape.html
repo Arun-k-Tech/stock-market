@@ -1,0 +1,33 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 style="margin-bottom: 20px;">
+        Performance Metric: Mean Absolute Percentage Error (MAPE)
+    </h2>
+
+    <div style="text-align: center; margin-top: 30px;">
+
+        <div style="
+            display: inline-block;
+            padding: 30px 50px;
+            border-radius: 12px;
+            background-color: #f8f9fa;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        ">
+
+            <h3 style="margin-bottom: 10px;">MAPE Value</h3>
+
+            <h1 style="color: #007bff;">
+                {{ mape }} %
+            </h1>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

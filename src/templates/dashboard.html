@@ -1,0 +1,302 @@
+{% extends "masterpage.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- RUNNING TICKER BANNER -->
+<div class="ticker-wrap" id="tickerBanner">
+    <div class="ticker-label">
+        <span class="pulse-dot"></span>
+        LIVE
+    </div>
+    <div class="ticker-track" id="tickerTrack">
+        {% for idx in indices %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ idx.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ idx.name }}</span>
+            <span class="ticker-price">{{ idx.price|fmt_price }}</span>
+            <span class="ticker-change {{ 'up' if idx.change >= 0 else 'down' }}">
+                <i class="ri-arrow-{{ 'up' if idx.change >= 0 else 'down' }}-s-fill" style="font-size:10px;"></i>
+                {{ idx.changePct }}%
+            </span>
+        </div>
+        {% endfor %}
+        {% for stock in gainers[:3] %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ stock.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ stock.symbol|replace('.NS','')|truncate(8,true,'') }}</span>
+            <span class="ticker-price">{{ stock.price|fmt_price }}</span>
+            <span class="ticker-change up">+{{ stock.changePct }}%</span>
+        </div>
+        {% endfor %}
+        {% for stock in losers[:3] %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ stock.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ stock.symbol|replace('.NS','')|truncate(8,true,'') }}</span>
+            <span class="ticker-price">{{ stock.price|fmt_price }}</span>
+            <span class="ticker-change down">{{ stock.changePct }}%</span>
+        </div>
+        {% endfor %}
+        {% for article in news[:4] %}
+        <div class="ticker-item news-item-ticker">
+            <i class="ri-flashlight-line"></i>
+            <span class="news-headline">{{ article.title|truncate(70, true) }}</span>
+        </div>
+        {% endfor %}
+        <!-- DUPLICATE for seamless loop -->
+        {% for idx in indices %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ idx.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ idx.name }}</span>
+            <span class="ticker-price">{{ idx.price|fmt_price }}</span>
+            <span class="ticker-change {{ 'up' if idx.change >= 0 else 'down' }}">
+                <i class="ri-arrow-{{ 'up' if idx.change >= 0 else 'down' }}-s-fill" style="font-size:10px;"></i>
+                {{ idx.changePct }}%
+            </span>
+        </div>
+        {% endfor %}
+        {% for stock in gainers[:3] %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ stock.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ stock.symbol|replace('.NS','')|truncate(8,true,'') }}</span>
+            <span class="ticker-price">{{ stock.price|fmt_price }}</span>
+            <span class="ticker-change up">+{{ stock.changePct }}%</span>
+        </div>
+        {% endfor %}
+        {% for stock in losers[:3] %}
+        <div class="ticker-item" onclick="window.location='/stock/{{ stock.symbol }}';" style="cursor:pointer;">
+            <span class="ticker-symbol">{{ stock.symbol|replace('.NS','')|truncate(8,true,'') }}</span>
+            <span class="ticker-price">{{ stock.price|fmt_price }}</span>
+            <span class="ticker-change down">{{ stock.changePct }}%</span>
+        </div>
+        {% endfor %}
+        {% for article in news[:4] %}
+        <div class="ticker-item news-item-ticker">
+            <i class="ri-flashlight-line"></i>
+            <span class="news-headline">{{ article.title|truncate(70, true) }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ENHANCED PAGE HEADER -->
+<div class="page-header-enhanced">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <div>
+            <h1>Market Dashboard</h1>
+            <p>Real-time market data, watchlist, and top movers</p>
+        </div>
+        <div class="live-badge">
+            <span class="live-dot"></span>
+            Markets Live
+        </div>
+    </div>
+    <div class="header-stats">
+        <div class="header-stat">
+            <i class="ri-line-chart-line text-blue"></i>
+            <span class="stat-num">{{ indices|length }}</span>
+            <span style="color:var(--text-muted);">Indices</span>
+        </div>
+        <div class="header-stat">
+            <i class="ri-arrow-up-circle-line text-green"></i>
+            <span class="stat-num">{{ gainers|length }}</span>
+            <span style="color:var(--text-muted);">Gainers</span>
+        </div>
+        <div class="header-stat">
+            <i class="ri-arrow-down-circle-line text-red"></i>
+            <span class="stat-num">{{ losers|length }}</span>
+            <span style="color:var(--text-muted);">Losers</span>
+        </div>
+        <div class="header-stat">
+            <i class="ri-newspaper-line text-yellow"></i>
+            <span class="stat-num">{{ news|length }}</span>
+            <span style="color:var(--text-muted);">Headlines</span>
+        </div>
+    </div>
+</div>
+
+<!-- MARKET INDICES CARDS -->
+<div class="section-title"><i class="ri-global-line"></i> Market Indices</div>
+<div class="market-ticker">
+    {% for idx in indices %}
+    <div class="index-card card-shine" onclick="window.location='/stock/{{ idx.symbol }}'">
+        <div class="index-name">{{ idx.name }}</div>
+        <div class="index-price">{{ idx.price|fmt_price }}</div>
+        <div class="index-change {{ 'positive' if idx.change >= 0 else 'negative' }}">
+            <i class="ri-arrow-{{ 'up' if idx.change >= 0 else 'down' }}-s-fill"></i>
+            {{ idx.change|fmt_price }} ({{ idx.changePct }}%)
+        </div>
+    </div>
+    {% endfor %}
+    {% if not indices %}
+    <div class="index-card">
+        <div class="index-name">Loading...</div>
+        <div class="index-price">--</div>
+        <div class="index-change text-muted">Market data loading</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- WATCHLIST + GAINERS + LOSERS -->
+<div class="grid grid-3" style="grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);">
+    <!-- WATCHLIST -->
+    <div class="card card-shine">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-star-line text-yellow"></i> My Watchlist</div>
+                <div class="card-subtitle">Track your favorite stocks</div>
+            </div>
+            <a href="/watchlist" class="btn btn-sm btn-secondary">View All</a>
+        </div>
+        <div class="stock-list">
+            {% for stock in watchlist[:8] %}
+            <div class="stock-row" onclick="window.location='/stock/{{ stock.symbol }}'">
+                <div class="stock-info">
+                    <div class="stock-icon">{{ stock.symbol[:2] }}</div>
+                    <div>
+                        <div class="stock-name">{{ stock.name }}</div>
+                        <div class="stock-symbol">{{ stock.symbol }}</div>
+                    </div>
+                </div>
+                <div class="stock-price-col">
+                    <div class="stock-price">{{ stock.price|fmt_price }}</div>
+                    <div class="stock-change {{ 'positive' if stock.change >= 0 else 'negative' }}">
+                        {{ stock.changePct }}%
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not watchlist %}
+            <div class="empty-state" style="padding:30px;">
+                <i class="ri-star-line"></i>
+                <h3>No stocks in watchlist</h3>
+                <p>Search for stocks and add them to your watchlist</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- TOP GAINERS -->
+    <div class="card card-shine">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-arrow-up-circle-line text-green"></i> Top Gainers</div>
+                <div class="card-subtitle">NIFTY 50 stocks</div>
+            </div>
+        </div>
+        <div class="stock-list">
+            {% for stock in gainers %}
+            <div class="stock-row" onclick="window.location='/stock/{{ stock.symbol }}'">
+                <div class="stock-info">
+                    <div class="stock-icon" style="color:var(--accent-green);border-color:rgba(34,197,94,0.3);">{{ stock.name[:2] }}</div>
+                    <div>
+                        <div class="stock-name">{{ stock.name }}</div>
+                        <div class="stock-symbol">{{ stock.symbol }}</div>
+                    </div>
+                </div>
+                <div class="stock-price-col">
+                    <div class="stock-price">{{ stock.price|fmt_price }}</div>
+                    <div class="stock-change positive">+{{ stock.changePct }}%</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TOP LOSERS -->
+    <div class="card card-shine">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-arrow-down-circle-line text-red"></i> Top Losers</div>
+                <div class="card-subtitle">NIFTY 50 stocks</div>
+            </div>
+        </div>
+        <div class="stock-list">
+            {% for stock in losers %}
+            <div class="stock-row" onclick="window.location='/stock/{{ stock.symbol }}'">
+                <div class="stock-info">
+                    <div class="stock-icon" style="color:var(--accent-red);border-color:rgba(239,68,68,0.3);">{{ stock.name[:2] }}</div>
+                    <div>
+                        <div class="stock-name">{{ stock.name }}</div>
+                        <div class="stock-symbol">{{ stock.symbol }}</div>
+                    </div>
+                </div>
+                <div class="stock-price-col">
+                    <div class="stock-price">{{ stock.price|fmt_price }}</div>
+                    <div class="stock-change negative">{{ stock.changePct }}%</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- LIVE NEWS -->
+<div class="section-title mt-3"><i class="ri-newspaper-line"></i> Live Market News</div>
+<div class="grid grid-2">
+    {% for article in news %}
+    <a href="{{ article.link }}" target="_blank" class="card card-shine" style="text-decoration:none;padding:16px 20px;">
+        <div style="display:flex;gap:14px;align-items:flex-start;">
+            <div style="flex-shrink:0;width:40px;height:40px;border-radius:10px;background:rgba(59,130,246,0.1);display:flex;align-items:center;justify-content:center;">
+                <i class="ri-newspaper-line" style="color:var(--accent-blue);font-size:18px;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);line-height:1.5;margin-bottom:6px;">{{ article.title }}</div>
+                <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:8px;">
+                    <span style="background:var(--bg-secondary);padding:2px 8px;border-radius:4px;">{{ article.source }}</span>
+                    {% if article.published %}<span>{{ article.published[:22] }}</span>{% endif %}
+                </div>
+            </div>
+            <i class="ri-arrow-right-up-line" style="color:var(--text-muted);flex-shrink:0;font-size:16px;"></i>
+        </div>
+    </a>
+    {% endfor %}
+    {% if not news %}
+    <div class="card" style="grid-column:1/-1;">
+        <div class="empty-state" style="padding:20px;">
+            <i class="ri-newspaper-line"></i>
+            <p>No news available at the moment</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- QUICK ACCESS CARDS -->
+<div class="section-title mt-3"><i class="ri-apps-2-line"></i> Quick Access</div>
+<div class="grid grid-5">
+    <a href="/dataset-creation" class="stat-card" style="text-decoration:none;">
+        <div class="stat-icon bg-blue"><i class="ri-database-2-line"></i></div>
+        <div class="stat-label">Dataset</div>
+        <div style="font-size:13px;color:var(--text-secondary);">Create & fetch stock data</div>
+    </a>
+    <a href="/eda/closing-price" class="stat-card" style="text-decoration:none;">
+        <div class="stat-icon bg-green"><i class="ri-line-chart-line"></i></div>
+        <div class="stat-label">EDA</div>
+        <div style="font-size:13px;color:var(--text-secondary);">Explore price patterns</div>
+    </a>
+    <a href="/prep/normalization" class="stat-card" style="text-decoration:none;">
+        <div class="stat-icon bg-yellow"><i class="ri-settings-3-line"></i></div>
+        <div class="stat-label">Preprocessing</div>
+        <div style="font-size:13px;color:var(--text-secondary);">Clean & normalize data</div>
+    </a>
+    <a href="/prediction" class="stat-card" style="text-decoration:none;">
+        <div class="stat-icon bg-purple"><i class="ri-robot-2-line"></i></div>
+        <div class="stat-label">Prediction</div>
+        <div style="font-size:13px;color:var(--text-secondary);">AI-powered forecasting</div>
+    </a>
+    <a href="/metrics" class="stat-card" style="text-decoration:none;">
+        <div class="stat-icon bg-red"><i class="ri-medal-line"></i></div>
+        <div class="stat-label">Metrics</div>
+        <div style="font-size:13px;color:var(--text-secondary);">Model performance</div>
+    </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-adjust ticker speed based on content width
+(function() {
+    const track = document.getElementById('tickerTrack');
+    if (!track) return;
+    const itemCount = track.children.length;
+    const speed = Math.max(25, itemCount * 2.5);
+    track.style.setProperty('--ticker-duration', speed + 's');
+    track.parentElement.style.setProperty('--ticker-duration', speed + 's');
+})();
+</script>
+{% endblock %}

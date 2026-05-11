@@ -1,0 +1,110 @@
+{% extends "masterpage.html" %}
+{% block title %}Dataset Creation{% endblock %}
+{% block page_title %}Dataset Creation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-database-2-line text-blue"></i> Dataset Creation</h1>
+    <p>Download historical stock data from Yahoo Finance using yFinance API</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-download-cloud-2-line"></i> Fetch Stock Data</div>
+        </div>
+        <form method="post">
+            <div class="form-group">
+                <label class="form-label">Stock Symbol</label>
+                <input type="text" name="symbol" class="form-control" placeholder="e.g., RELIANCE.NS, TCS.NS, AAPL" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required value="2020-01-01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" required value="2025-12-31">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">
+                <i class="ri-download-line"></i> Download Dataset
+            </button>
+        </form>
+    </div>
+
+    <div>
+        {% if error %}
+        <div class="alert alert-error"><i class="ri-error-warning-line"></i> {{ error|safe }}</div>
+        {% endif %}
+
+        {% if summary %}
+        <div class="card" style="border-color: var(--accent-green);">
+            <div class="card-header">
+                <div class="card-title"><i class="ri-check-double-line text-green"></i> Dataset Created Successfully</div>
+            </div>
+            <div class="metrics-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="metric-card">
+                    <div class="metric-name">Symbol</div>
+                    <div class="metric-value" style="font-size:18px;">{{ summary.symbol }}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Total Rows</div>
+                    <div class="metric-value">{{ summary.rows }}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Start Date</div>
+                    <div class="metric-value" style="font-size:16px;">{{ summary.start }}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">End Date</div>
+                    <div class="metric-value" style="font-size:16px;">{{ summary.end }}</div>
+                </div>
+            </div>
+            <div style="margin-top:12px;">
+                <span class="form-label">Features:</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                    {% for f in summary.features %}
+                    <span class="badge bg-blue">{{ f }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div style="margin-top:16px;">
+                <a href="/dataset-samples" class="btn btn-secondary"><i class="ri-eye-line"></i> View Samples</a>
+                <a href="/eda/closing-price" class="btn btn-secondary"><i class="ri-line-chart-line"></i> Start EDA</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="ri-information-line"></i> How to Use</div>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+                <p><strong>Indian Stocks:</strong> Add <code>.NS</code> (NSE) or <code>.BO</code> (BSE) suffix</p>
+                <p style="margin-top:4px;"><strong>Examples:</strong></p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+                    <span class="badge bg-blue">RELIANCE.NS</span>
+                    <span class="badge bg-blue">TCS.NS</span>
+                    <span class="badge bg-blue">INFY.NS</span>
+                    <span class="badge bg-blue">HDFCBANK.NS</span>
+                </div>
+                <p style="margin-top:8px;"><strong>US Stocks:</strong> Use ticker directly</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+                    <span class="badge bg-purple">AAPL</span>
+                    <span class="badge bg-purple">GOOGL</span>
+                    <span class="badge bg-purple">MSFT</span>
+                    <span class="badge bg-purple">TSLA</span>
+                </div>
+                <p style="margin-top:8px;"><strong>Indices:</strong></p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+                    <span class="badge bg-yellow">^NSEI</span>
+                    <span class="badge bg-yellow">^BSESN</span>
+                    <span class="badge bg-yellow">^GSPC</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

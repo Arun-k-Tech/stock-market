@@ -1,0 +1,86 @@
+{% extends "masterpage.html" %}
+{% block title %}My Watchlist{% endblock %}
+{% block page_title %}My Watchlist{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-star-line text-yellow"></i> My Watchlist</h1>
+    <p>Track and monitor your favorite stocks in real-time</p>
+</div>
+
+{% if watchlist %}
+<div class="card">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Stock</th>
+                    <th class="number">Price</th>
+                    <th class="number">Change</th>
+                    <th class="number">% Change</th>
+                    <th class="number">Day High</th>
+                    <th class="number">Day Low</th>
+                    <th class="number">Volume</th>
+                    <th class="number">Market Cap</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in watchlist %}
+                <tr>
+                    <td>
+                        <a href="/stock/{{ stock.symbol }}" style="text-decoration:none;">
+                            <div class="stock-name">{{ stock.name }}</div>
+                            <div class="stock-symbol">{{ stock.symbol }}</div>
+                        </a>
+                    </td>
+                    <td class="number" style="font-weight:600;color:var(--text-primary);">{{ stock.price|fmt_price }}</td>
+                    <td class="number {{ 'positive' if stock.change >= 0 else 'negative' }}">
+                        {{ stock.change|fmt_price }}
+                    </td>
+                    <td class="number">
+                        <span class="badge {{ 'bg-green' if stock.changePct >= 0 else 'bg-red' }}">
+                            {{ stock.changePct }}%
+                        </span>
+                    </td>
+                    <td class="number">{{ stock.high|fmt_price }}</td>
+                    <td class="number">{{ stock.low|fmt_price }}</td>
+                    <td class="number">{{ stock.volume|fmt_num }}</td>
+                    <td class="number">{{ stock.marketCap|fmt_num }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="removeFromWatchlist('{{ stock.symbol }}', this)" title="Remove">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="ri-star-line" style="font-size:64px;"></i>
+        <h3>Your watchlist is empty</h3>
+        <p>Use the search bar above to find stocks and add them to your watchlist from their detail page.</p>
+        <a href="/market" class="btn btn-primary mt-2"><i class="ri-line-chart-line"></i> Browse Market</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function removeFromWatchlist(symbol, btn) {
+    if (!confirm('Remove ' + symbol + ' from watchlist?')) return;
+    fetch('/api/watchlist/remove', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({symbol: symbol})
+    }).then(r => r.json()).then(() => {
+        btn.closest('tr').remove();
+    });
+}
+</script>
+{% endblock %}

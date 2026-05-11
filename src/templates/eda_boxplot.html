@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Boxplot – Outliers Detection</h2>
+<p>Boxplot visualization used to identify outliers in closing prices.</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <div style="margin-top:20px;">
+        <img src="{{ url_for('static', filename=graph_image) }}"
+             alt="Closing Price Boxplot"
+             style="width:100%; max-width:500px;">
+    </div>
+{% endif %}
+
+{% endblock %}

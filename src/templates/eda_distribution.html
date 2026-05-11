@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Price Distribution (Histogram)</h2>
+<p>Histogram showing the distribution of closing prices.</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <div style="margin-top:20px;">
+        <img src="{{ url_for('static', filename=graph_image) }}"
+             alt="Price Distribution Histogram"
+             style="width:100%; max-width:800px;">
+    </div>
+{% endif %}
+
+{% endblock %}

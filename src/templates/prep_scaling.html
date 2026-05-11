@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Feature Scaling Comparison</h2>
+<p>
+    Visualization comparing original and Min–Max scaled feature values.
+</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Feature Scaling Comparison"
+         style="width:900px;">
+{% endif %}
+
+{% endblock %}

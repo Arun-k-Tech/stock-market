@@ -1,0 +1,245 @@
+{% extends "masterpage.html" %}
+{% block title %}Investment Advisor{% endblock %}
+{% block page_title %}Investment Advisor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-funds-box-line text-green"></i> Investment Advisor</h1>
+    <p>AI-powered analysis: What to invest, How much, How long, Best exit time & Profit alerts</p>
+</div>
+
+<!-- INPUT FORM -->
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="card-title"><i class="ri-search-eye-line text-blue"></i> Analyze a Stock</div>
+    </div>
+    <form method="POST" id="advisorForm">
+        <div class="grid grid-4" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+            <div class="form-group">
+                <label for="symbol">Stock Symbol</label>
+                <input type="text" id="symbol" name="symbol" value="{{ symbol or '' }}" placeholder="e.g. RELIANCE.NS, AAPL" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="investment">Investment Amount</label>
+                <input type="number" id="investment" name="investment" value="{{ investment|int }}" min="1000" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="risk">Risk Tolerance</label>
+                <select id="risk" name="risk" class="form-control">
+                    <option value="conservative" {{ 'selected' if risk == 'conservative' }}>Conservative (2%)</option>
+                    <option value="moderate" {{ 'selected' if risk == 'moderate' }}>Moderate (5%)</option>
+                    <option value="aggressive" {{ 'selected' if risk == 'aggressive' }}>Aggressive (10%)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="target_profit">Target Profit %</label>
+                <input type="number" id="target_profit" name="target_profit" value="{{ target_profit|int }}" min="1" max="100" class="form-control">
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary" id="analyzeBtn" onclick="this.innerHTML='<i class=\'ri-loader-4-line\'></i> Analyzing...';this.disabled=true;this.form.submit();">
+                <i class="ri-search-line"></i> Analyze Stock
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if error %}
+<div class="alert alert-error"><i class="ri-error-warning-line"></i> {{ error }}</div>
+{% endif %}
+
+{% if result %}
+<!-- RECOMMENDATION BANNER -->
+<div class="card mb-3" style="border-left: 4px solid var(--accent-{{ result.rec_color }});">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">{{ result.name }} ({{ result.symbol }})</div>
+            <div style="font-size:28px;font-weight:800;color:var(--text-primary);">{{ result.current_price|fmt_price }}</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Recommendation</div>
+            <div style="font-size:22px;font-weight:800;color:var(--accent-{{ result.rec_color }});padding:8px 24px;border-radius:8px;background:rgba({% if result.rec_color == 'green' %}34,197,94{% elif result.rec_color == 'red' %}239,68,68{% else %}245,158,11{% endif %},0.1);">
+                {{ result.recommendation }}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Score: {{ result.score }}/8</div>
+        </div>
+    </div>
+</div>
+
+<!-- TECHNICAL INDICATORS -->
+<div class="metrics-grid mb-3" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+    <div class="metric-card">
+        <div class="metric-name">RSI (14)</div>
+        <div class="metric-value" style="color:{{ 'var(--accent-green)' if result.rsi < 40 else ('var(--accent-red)' if result.rsi > 60 else 'var(--accent-yellow)') }};">{{ result.rsi }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">MACD</div>
+        <div class="metric-value" style="color:{{ 'var(--accent-green)' if result.macd > result.signal else 'var(--accent-red)' }};">{{ result.macd }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">SMA 20</div>
+        <div class="metric-value">{{ result.sma_20|fmt_price }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">SMA 50</div>
+        <div class="metric-value">{{ result.sma_50|fmt_price }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Volatility</div>
+        <div class="metric-value">{{ result.annual_volatility }}%</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Sharpe Ratio</div>
+        <div class="metric-value" style="color:{{ 'var(--accent-green)' if result.sharpe > 1 else ('var(--accent-red)' if result.sharpe < 0 else 'var(--text-primary)') }};">{{ result.sharpe }}</div>
+    </div>
+</div>
+
+<!-- PRICE CHART -->
+<div class="chart-container mb-3">
+    <div id="priceChart" class="plotly-chart"></div>
+</div>
+<div class="chart-container mb-3">
+    <div id="rsiChart" class="plotly-chart"></div>
+</div>
+
+<!-- MAIN ADVISORY CARDS -->
+<div class="grid grid-2 mb-3">
+    <!-- 1) WHAT TO INVEST -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-stock-line text-blue"></i> What to Invest</div>
+        </div>
+        <div style="padding-top:8px;">
+            {% for label, detail, status in result.reasons %}
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-light);">
+                <div style="flex-shrink:0;width:8px;height:8px;border-radius:50%;margin-top:5px;background:{{ 'var(--accent-green)' if status == 'positive' else ('var(--accent-red)' if status == 'negative' else ('var(--accent-yellow)' if status == 'warning' else 'var(--text-muted)')) }};"></div>
+                <div>
+                    <div style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ label }}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">{{ detail }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 2) HOW MUCH TO INVEST -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-money-dollar-circle-line text-green"></i> How Much to Invest</div>
+        </div>
+        <div style="padding-top:8px;">
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light);">
+                <span style="color:var(--text-muted);font-size:13px;">Your Capital</span>
+                <span style="color:var(--text-primary);font-weight:600;">{{ result.investment_amount|fmt_price }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light);">
+                <span style="color:var(--text-muted);font-size:13px;">Risk Level</span>
+                <span style="color:var(--accent-yellow);font-weight:600;text-transform:capitalize;">{{ result.risk_level }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light);">
+                <span style="color:var(--text-muted);font-size:13px;">Recommended Position Size</span>
+                <span style="color:var(--accent-green);font-weight:700;font-size:16px;">{{ result.position_size|fmt_price }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light);">
+                <span style="color:var(--text-muted);font-size:13px;">Shares to Buy</span>
+                <span style="color:var(--text-primary);font-weight:700;font-size:16px;">{{ result.shares }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light);">
+                <span style="color:var(--text-muted);font-size:13px;">Stop Loss</span>
+                <span style="color:var(--accent-red);font-weight:600;">{{ result.stop_loss_price|fmt_price }} (-{{ result.stop_loss_pct }}%)</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:10px;padding:8px;background:var(--bg-secondary);border-radius:6px;">
+                Position sizing uses volatility-based risk management. Max risk per trade = {{ (result.risk_level|capitalize) }} ({{ result.stop_loss_pct }}% stop loss).
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2 mb-3">
+    <!-- 3) HOW LONG TO INVEST -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-time-line text-purple"></i> How Long to Invest</div>
+        </div>
+        <div style="padding-top:12px;">
+            <div style="background:linear-gradient(135deg, rgba(139,92,246,0.1), rgba(59,130,246,0.05));border:1px solid rgba(139,92,246,0.2);border-radius:8px;padding:16px;text-align:center;margin-bottom:16px;">
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Recommended Holding Period</div>
+                <div style="font-size:18px;font-weight:700;color:var(--accent-purple);margin-top:8px;">{{ result.hold_period }}</div>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+                <p>Based on trend strength (score: {{ result.score }}), volatility ({{ result.annual_volatility }}% annual), and momentum analysis.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4) BEST EXIT TIME -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-logout-box-r-line text-yellow"></i> Best Exit Time</div>
+        </div>
+        <div style="padding-top:8px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="border-bottom:2px solid var(--border-color);">
+                        <th style="text-align:left;padding:8px 4px;color:var(--text-muted);font-weight:600;">Period</th>
+                        <th style="text-align:right;padding:8px 4px;color:var(--text-muted);font-weight:600;">Target</th>
+                        <th style="text-align:right;padding:8px 4px;color:var(--text-muted);font-weight:600;">Range</th>
+                        <th style="text-align:right;padding:8px 4px;color:var(--text-muted);font-weight:600;">Gain</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for et in result.exit_targets %}
+                    <tr style="border-bottom:1px solid var(--border-light);{{ 'background:rgba(34,197,94,0.05);' if result.best_exit and et.period == result.best_exit.period }}">
+                        <td style="padding:10px 4px;color:var(--text-primary);font-weight:600;">
+                            {{ et.period }}
+                            {% if result.best_exit and et.period == result.best_exit.period %}
+                            <span style="font-size:9px;background:var(--accent-green);color:white;padding:2px 6px;border-radius:3px;margin-left:4px;">BEST</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:right;padding:10px 4px;color:var(--text-primary);">{{ et.price|fmt_price }}</td>
+                        <td style="text-align:right;padding:10px 4px;color:var(--text-muted);font-size:11px;">{{ et.low|fmt_price }} - {{ et.high|fmt_price }}</td>
+                        <td style="text-align:right;padding:10px 4px;color:{{ 'var(--accent-green)' if et.gain_pct > 0 else 'var(--accent-red)' }};font-weight:600;">{{ et.gain_pct }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 5) PROFIT ALERTS -->
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="card-title"><i class="ri-alarm-warning-line text-red"></i> Profit Alert Targets</div>
+        <div class="card-subtitle">Set your profit targets - entry price: {{ result.current_price|fmt_price }}</div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:12px;">
+        {% for alert in result.alerts %}
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px 12px;border-radius:10px;border:1px solid {{ 'rgba(34,197,94,0.3)' if alert.reached else 'var(--border-light)' }};background:{{ 'rgba(34,197,94,0.05)' if alert.reached else 'var(--bg-secondary)' }};">
+            <div style="font-size:22px;font-weight:800;color:{{ 'var(--accent-green)' if alert.reached else 'var(--text-primary)' }};">+{{ alert.pct }}%</div>
+            <div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">{{ alert.price|fmt_price }}</div>
+            <div style="font-size:10px;margin-top:6px;color:{{ 'var(--accent-green)' if alert.reached else 'var(--text-muted)' }};text-transform:uppercase;letter-spacing:1px;">
+                {{ 'REACHED' if alert.reached else 'PENDING' }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script>
+var priceData = {{ result.chart_price|safe }};
+if (priceData && priceData.data) {
+    Plotly.newPlot('priceChart', priceData.data, priceData.layout, {responsive: true, displayModeBar: true, displaylogo: false});
+}
+var rsiData = {{ result.chart_rsi|safe }};
+if (rsiData && rsiData.data) {
+    Plotly.newPlot('rsiChart', rsiData.data, rsiData.layout, {responsive: true, displayModeBar: false, displaylogo: false});
+}
+</script>
+{% endif %}
+{% endblock %}

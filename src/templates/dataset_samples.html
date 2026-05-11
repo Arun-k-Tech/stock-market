@@ -1,0 +1,155 @@
+{% extends "masterpage.html" %}
+{% block title %}Dataset Samples{% endblock %}
+{% block page_title %}Dataset Samples{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-file-list-3-line text-blue"></i> Dataset Samples</h1>
+    <p>Inspect dataset structure, feature types, and sample records</p>
+</div>
+
+{% if error %}
+<div class="alert alert-warning"><i class="ri-alert-line"></i> {{ error }}</div>
+{% else %}
+
+<!-- STATS ROW -->
+<div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom:24px;">
+    <div class="metric-card">
+        <div class="metric-name">Total Rows</div>
+        <div class="metric-value">{{ total_rows }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Features</div>
+        <div class="metric-value">{{ columns|length }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Missing Values</div>
+        <div class="metric-value">{{ missing.values()|sum }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Columns</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;justify-content:center;">
+            {% for col in columns %}
+            <span class="badge bg-blue" style="font-size:10px;">{{ col }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('first')">First 10</button>
+    <button class="tab-btn" onclick="showTab('last')">Last 10</button>
+    <button class="tab-btn" onclick="showTab('random')">Random 10</button>
+    <button class="tab-btn" onclick="showTab('dtypes')">Data Types</button>
+    <button class="tab-btn" onclick="showTab('missing')">Missing Values</button>
+</div>
+
+<!-- FIRST 10 -->
+<div class="tab-content active" id="tab-first">
+    <div class="card">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in first_10 %}
+                    <tr>{% for col in columns %}<td class="number">{{ row[col] }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- LAST 10 -->
+<div class="tab-content" id="tab-last">
+    <div class="card">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in last_10 %}
+                    <tr>{% for col in columns %}<td class="number">{{ row[col] }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- RANDOM 10 -->
+<div class="tab-content" id="tab-random">
+    <div class="card">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in random_10 %}
+                    <tr>{% for col in columns %}<td class="number">{{ row[col] }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DATA TYPES -->
+<div class="tab-content" id="tab-dtypes">
+    <div class="card">
+        <div class="table-container">
+            <table class="data-table">
+                <thead><tr><th>Feature</th><th>Data Type</th></tr></thead>
+                <tbody>
+                    {% for col, dtype in dtypes.items() %}
+                    <tr><td style="font-weight:600;">{{ col }}</td><td><span class="badge bg-blue">{{ dtype }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MISSING VALUES -->
+<div class="tab-content" id="tab-missing">
+    <div class="card">
+        <div class="table-container">
+            <table class="data-table">
+                <thead><tr><th>Feature</th><th class="number">Missing Count</th><th class="number">% Missing</th></tr></thead>
+                <tbody>
+                    {% for col, count in missing.items() %}
+                    <tr>
+                        <td style="font-weight:600;">{{ col }}</td>
+                        <td class="number">{{ count }}</td>
+                        <td class="number">
+                            {% if total_rows > 0 %}
+                            <span class="badge {{ 'bg-green' if count == 0 else 'bg-red' }}">
+                                {{ "%.2f"|format(count / total_rows * 100) }}%
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+}
+</script>
+{% endblock %}

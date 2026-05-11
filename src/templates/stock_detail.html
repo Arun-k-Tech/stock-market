@@ -1,0 +1,155 @@
+{% extends "masterpage.html" %}
+{% block title %}{{ quote.name }} ({{ quote.symbol }}){% endblock %}
+{% block page_title %}{{ quote.symbol }}{% endblock %}
+
+{% block content %}
+<!-- STOCK HEADER -->
+<div class="stock-header">
+    <div class="stock-header-left">
+        <h1>{{ quote.name }}</h1>
+        <div class="stock-meta">
+            <span class="badge bg-blue">{{ quote.symbol }}</span>
+            <span style="margin-left:8px;">{{ quote.sector }}</span>
+            <span style="margin-left:4px;color:var(--text-muted);">| {{ quote.industry }}</span>
+        </div>
+    </div>
+    <div class="stock-header-price">
+        <div class="price">{{ quote.price|fmt_price }}</div>
+        <div class="change {{ 'positive' if quote.change >= 0 else 'negative' }}">
+            <i class="ri-arrow-{{ 'up' if quote.change >= 0 else 'down' }}-s-fill"></i>
+            {{ quote.change|fmt_price }} ({{ quote.changePct }}%)
+        </div>
+    </div>
+</div>
+
+<!-- WATCHLIST & ACTIONS -->
+<div class="flex-between mb-3">
+    <div class="period-selector">
+        {% for p, label in [('1d','1D'),('5d','5D'),('1mo','1M'),('3mo','3M'),('6mo','6M'),('1y','1Y'),('2y','2Y'),('5y','5Y'),('max','MAX')] %}
+        <a href="/stock/{{ quote.symbol }}?period={{ p }}" class="period-btn {{ 'active' if period == p }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+    <button id="watchlistBtn" class="watchlist-btn {{ 'in-watchlist' if in_watchlist }}"
+            onclick="toggleWatchlist('{{ quote.symbol }}')">
+        <i class="ri-{{ 'star-fill' if in_watchlist else 'star-line' }}"></i>
+        {{ 'In Watchlist' if in_watchlist else 'Add to Watchlist' }}
+    </button>
+</div>
+
+<!-- CHART -->
+<div class="chart-container mb-3">
+    <div id="stockChart" class="plotly-chart"></div>
+</div>
+
+<div class="grid grid-2">
+    <!-- KEY STATS -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-bar-chart-box-line text-blue"></i> Key Statistics</div>
+        </div>
+        <div class="key-stats">
+            <div class="stat-row">
+                <span class="stat-key">Open</span>
+                <span class="stat-val">{{ quote.open|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Day High</span>
+                <span class="stat-val">{{ quote.high|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Day Low</span>
+                <span class="stat-val">{{ quote.low|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Previous Close</span>
+                <span class="stat-val">{{ (quote.price - quote.change)|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Volume</span>
+                <span class="stat-val">{{ quote.volume|fmt_num }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Avg Volume</span>
+                <span class="stat-val">{{ quote.avgVolume|fmt_num }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Market Cap</span>
+                <span class="stat-val">{{ quote.marketCap|fmt_num }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">P/E Ratio</span>
+                <span class="stat-val">{{ quote.pe }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">52W High</span>
+                <span class="stat-val positive">{{ quote.week52High|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">52W Low</span>
+                <span class="stat-val negative">{{ quote.week52Low|fmt_price }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key">Dividend Yield</span>
+                <span class="stat-val">{{ quote.dividend }}%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-newspaper-line text-yellow"></i> Latest News</div>
+        </div>
+        <div class="news-list">
+            {% for item in news %}
+            <a href="{{ item.link }}" target="_blank" class="news-item" style="text-decoration:none;">
+                <div class="news-title">{{ item.title }}</div>
+                <div class="news-meta">{{ item.publisher }}</div>
+            </a>
+            {% endfor %}
+            {% if not news %}
+            <div class="empty-state" style="padding:20px;">
+                <i class="ri-newspaper-line"></i>
+                <p>No recent news available</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Plotly Chart
+var chartData = {{ chart_json|safe }};
+if (chartData && chartData.data) {
+    Plotly.newPlot('stockChart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+        displaylogo: false
+    });
+}
+
+// Watchlist Toggle
+function toggleWatchlist(symbol) {
+    const btn = document.getElementById('watchlistBtn');
+    const isIn = btn.classList.contains('in-watchlist');
+    const url = isIn ? '/api/watchlist/remove' : '/api/watchlist/add';
+
+    fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({symbol: symbol})
+    }).then(r => r.json()).then(() => {
+        if (isIn) {
+            btn.classList.remove('in-watchlist');
+            btn.innerHTML = '<i class="ri-star-line"></i> Add to Watchlist';
+        } else {
+            btn.classList.add('in-watchlist');
+            btn.innerHTML = '<i class="ri-star-fill"></i> In Watchlist';
+        }
+    });
+}
+</script>
+{% endblock %}

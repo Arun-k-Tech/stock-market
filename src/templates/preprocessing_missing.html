@@ -1,0 +1,18 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Missing Values Analysis</h2>
+<p>Visualization of missing values present in the dataset.</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Missing Values Plot"
+         style="width:800px;">
+{% endif %}
+
+{% endblock %}

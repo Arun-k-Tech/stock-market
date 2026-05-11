@@ -1,0 +1,170 @@
+{% extends "masterpage.html" %}
+{% block title %}Train Model{% endblock %}
+{% block page_title %}Train Model{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-cpu-line text-purple"></i> Train Model</h1>
+    <p>Build and train LSTM or HNN (Hybrid Neural Network) models from the current dataset</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error">
+    <i class="ri-error-warning-line"></i> {{ error }}
+    <div style="margin-top:8px;">
+        <a href="/dataset-creation" class="btn btn-sm btn-primary"><i class="ri-add-circle-line"></i> Create Dataset</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- MODEL STATUS -->
+<div class="metrics-grid mb-3" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+    <div class="metric-card">
+        <div class="metric-name">LSTM Model</div>
+        <div class="metric-value" style="font-size:14px;color:{{ 'var(--accent-green)' if lstm_exists else 'var(--text-muted)' }};">
+            <i class="ri-{{ 'checkbox-circle-line' if lstm_exists else 'close-circle-line' }}"></i>
+            {{ 'Ready' if lstm_exists else 'Not Trained' }}
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">HNN Model</div>
+        <div class="metric-value" style="font-size:14px;color:{{ 'var(--accent-green)' if hnn_exists else 'var(--text-muted)' }};">
+            <i class="ri-{{ 'checkbox-circle-line' if hnn_exists else 'close-circle-line' }}"></i>
+            {{ 'Ready' if hnn_exists else 'Not Trained' }}
+        </div>
+    </div>
+</div>
+
+{% if status %}
+<div class="alert {{ 'alert-success' if status.success else 'alert-error' }}">
+    <i class="{{ 'ri-check-double-line' if status.success else 'ri-error-warning-line' }}"></i>
+    {{ status.message }}
+</div>
+{% if status.success %}
+<div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom:24px;">
+    <div class="metric-card">
+        <div class="metric-name">Model Type</div>
+        <div class="metric-value" style="font-size:16px;">{{ status.model_type|upper }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Epochs Trained</div>
+        <div class="metric-value">{{ status.epochs }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">RMSE</div>
+        <div class="metric-value" style="color:var(--accent-green);">{{ status.rmse }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">Training Samples</div>
+        <div class="metric-value">{{ status.samples }}</div>
+    </div>
+</div>
+<div style="margin-bottom:24px;">
+    <a href="/prediction" class="btn btn-primary"><i class="ri-robot-2-line"></i> Go to Predictions</a>
+    <a href="/metrics" class="btn btn-secondary"><i class="ri-medal-line"></i> View Metrics</a>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- TRAINING FORM -->
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-settings-3-line text-blue"></i> Training Configuration</div>
+        </div>
+        <form method="POST" id="trainForm">
+            <div class="form-group" style="margin-bottom:16px;">
+                <label style="margin-bottom:10px;display:block;">Model Type</label>
+                <div style="display:flex;gap:12px;">
+                    <label style="flex:1;cursor:pointer;">
+                        <input type="radio" name="model_type" value="lstm" checked style="display:none;" id="radioLSTM">
+                        <div class="model-option" id="optLSTM" style="border:2px solid var(--accent-blue);border-radius:10px;padding:16px;text-align:center;transition:all 0.2s;">
+                            <div style="font-size:24px;margin-bottom:6px;"><i class="ri-brain-line"></i></div>
+                            <div style="font-size:14px;font-weight:700;color:var(--text-primary);">LSTM</div>
+                            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Long Short-Term Memory</div>
+                        </div>
+                    </label>
+                    <label style="flex:1;cursor:pointer;">
+                        <input type="radio" name="model_type" value="hnn" style="display:none;" id="radioHNN">
+                        <div class="model-option" id="optHNN" style="border:2px solid var(--border-color);border-radius:10px;padding:16px;text-align:center;transition:all 0.2s;">
+                            <div style="font-size:24px;margin-bottom:6px;"><i class="ri-git-merge-line"></i></div>
+                            <div style="font-size:14px;font-weight:700;color:var(--text-primary);">HNN</div>
+                            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">CNN-LSTM Hybrid</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="epochs">Number of Epochs</label>
+                <input type="number" id="epochs" name="epochs" value="25" min="5" max="100" class="form-control">
+                <small style="color:var(--text-muted);">Recommended: 25-50 epochs. More epochs = better accuracy but longer training time.</small>
+            </div>
+            <div style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary" id="trainBtn" onclick="this.innerHTML='<i class=\'ri-loader-4-line\'></i> Training... Please wait';this.disabled=true;this.form.submit();">
+                    <i class="ri-play-circle-line"></i> Start Training
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-information-line text-yellow"></i> Model Architecture</div>
+        </div>
+        <div id="infoLSTM" style="font-size:13px;color:var(--text-secondary);line-height:1.9;">
+            <p><strong>LSTM (Long Short-Term Memory)</strong></p>
+            <p><strong>1. Data Prep:</strong> Close prices scaled to [0,1] with MinMaxScaler.</p>
+            <p><strong>2. Windowing:</strong> 30-day sliding windows as input sequences.</p>
+            <p><strong>3. Architecture:</strong> LSTM(64) → Dropout(0.2) → LSTM(32) → Dropout(0.2) → Dense(16) → Dense(1)</p>
+            <p><strong>4. Training:</strong> 80/20 split, Adam optimizer, MSE loss.</p>
+            <p><strong>5. Best for:</strong> Capturing long-term temporal dependencies in price data.</p>
+        </div>
+        <div id="infoHNN" style="font-size:13px;color:var(--text-secondary);line-height:1.9;display:none;">
+            <p><strong>HNN (Hybrid Neural Network: CNN + LSTM)</strong></p>
+            <p><strong>1. Data Prep:</strong> Same as LSTM — MinMaxScaler on Close prices.</p>
+            <p><strong>2. CNN Layers:</strong> Conv1D(64) → BatchNorm → MaxPool → Conv1D(32) → BatchNorm</p>
+            <p><strong>3. LSTM Layers:</strong> LSTM(50) → Dropout(0.25) → LSTM(30) → Dropout(0.25)</p>
+            <p><strong>4. Dense Head:</strong> Dense(32) → Dense(16) → Dense(1)</p>
+            <p><strong>5. Best for:</strong> Extracting local patterns (CNN) + temporal dependencies (LSTM) simultaneously.</p>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:var(--bg-secondary);border-radius:6px;">
+            <p style="font-size:12px;color:var(--accent-yellow);margin:0;"><strong>Note:</strong> Training may take 1-5 minutes depending on dataset size and epochs.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    var radioLSTM = document.getElementById('radioLSTM');
+    var radioHNN = document.getElementById('radioHNN');
+    var optLSTM = document.getElementById('optLSTM');
+    var optHNN = document.getElementById('optHNN');
+    var infoLSTM = document.getElementById('infoLSTM');
+    var infoHNN = document.getElementById('infoHNN');
+
+    function updateSelection() {
+        if (radioLSTM.checked) {
+            optLSTM.style.borderColor = 'var(--accent-blue)';
+            optLSTM.style.background = 'rgba(59,130,246,0.05)';
+            optHNN.style.borderColor = 'var(--border-color)';
+            optHNN.style.background = 'transparent';
+            infoLSTM.style.display = 'block';
+            infoHNN.style.display = 'none';
+        } else {
+            optHNN.style.borderColor = 'var(--accent-purple)';
+            optHNN.style.background = 'rgba(139,92,246,0.05)';
+            optLSTM.style.borderColor = 'var(--border-color)';
+            optLSTM.style.background = 'transparent';
+            infoLSTM.style.display = 'none';
+            infoHNN.style.display = 'block';
+        }
+    }
+
+    radioLSTM.addEventListener('change', updateSelection);
+    radioHNN.addEventListener('change', updateSelection);
+    updateSelection();
+})();
+</script>
+{% endblock %}

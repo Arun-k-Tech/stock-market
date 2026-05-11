@@ -1,0 +1,60 @@
+{% extends "masterpage.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-bar-chart-2-line text-blue"></i> {{ title }}</h1>
+    {% if description %}
+    <p>{{ description }}</p>
+    {% endif %}
+</div>
+
+{% if error %}
+<div class="alert alert-warning">
+    <i class="ri-alert-line"></i> {{ error }}
+    <div style="margin-top:8px;">
+        <a href="/dataset-creation" class="btn btn-sm btn-primary"><i class="ri-add-circle-line"></i> Create Dataset</a>
+    </div>
+</div>
+{% else %}
+
+<!-- CHART -->
+<div class="chart-container">
+    <div id="plotlyChart" class="plotly-chart"></div>
+</div>
+
+<!-- NAVIGATION -->
+<div class="flex-between mt-2">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/eda/closing-price" class="btn btn-sm {{ 'btn-primary' if 'Closing' in title else 'btn-secondary' }}">Closing Price</a>
+        <a href="/eda/open-close" class="btn btn-sm {{ 'btn-primary' if 'Open' in title else 'btn-secondary' }}">Open vs Close</a>
+        <a href="/eda/high-low" class="btn btn-sm {{ 'btn-primary' if 'High' in title else 'btn-secondary' }}">High-Low</a>
+        <a href="/eda/volume" class="btn btn-sm {{ 'btn-primary' if 'Volume' in title else 'btn-secondary' }}">Volume</a>
+        <a href="/eda/distribution" class="btn btn-sm {{ 'btn-primary' if 'Distribution' in title and 'Data' not in title else 'btn-secondary' }}">Distribution</a>
+        <a href="/eda/boxplot" class="btn btn-sm {{ 'btn-primary' if 'Box' in title else 'btn-secondary' }}">Boxplot</a>
+        <a href="/eda/correlation" class="btn btn-sm {{ 'btn-primary' if 'Correlation' in title else 'btn-secondary' }}">Correlation</a>
+        <a href="/eda/rolling-mean" class="btn btn-sm {{ 'btn-primary' if 'Rolling' in title else 'btn-secondary' }}">Rolling Mean</a>
+        <a href="/eda/daily-returns" class="btn btn-sm {{ 'btn-primary' if 'Daily' in title else 'btn-secondary' }}">Daily Returns</a>
+        <a href="/eda/cumulative-returns" class="btn btn-sm {{ 'btn-primary' if 'Cumulative' in title else 'btn-secondary' }}">Cumulative</a>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_json %}
+<script>
+var chartData = {{ chart_json|safe }};
+if (chartData && chartData.data) {
+    Plotly.newPlot('plotlyChart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+        displaylogo: false
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

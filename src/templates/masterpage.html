@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}StockPulse{% endblock %} | Financial Analytics Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StockPulse - Real-time Stock Market Analytics & Forecasting Platform">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">SP</div>
+            <div class="sidebar-brand">Stock<span>Pulse</span></div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <!-- MAIN -->
+            <div class="nav-section">
+                <div class="nav-section-title">Overview</div>
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' }}"><i class="ri-dashboard-3-line"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="/market" class="{{ 'active' if request.path == '/market' }}"><i class="ri-line-chart-line"></i> Market Overview</a></li>
+                    <li class="nav-item"><a href="/watchlist" class="{{ 'active' if request.path == '/watchlist' }}"><i class="ri-star-line"></i> My Watchlist</a></li>
+                </ul>
+            </div>
+
+            <!-- DATASET -->
+            <div class="nav-section">
+                <div class="nav-section-title">Dataset</div>
+                <ul>
+                    <li class="nav-item"><a href="/dataset-creation" class="{{ 'active' if request.path == '/dataset-creation' }}"><i class="ri-add-circle-line"></i> Dataset Creation</a></li>
+                    <li class="nav-item"><a href="/dataset-samples" class="{{ 'active' if request.path == '/dataset-samples' }}"><i class="ri-file-list-3-line"></i> Dataset Samples</a></li>
+                </ul>
+            </div>
+
+            <!-- EDA -->
+            <div class="nav-section">
+                <div class="nav-section-title">Exploratory Analysis</div>
+                <ul>
+                    <li class="nav-item"><a href="/eda/closing-price" class="{{ 'active' if request.path == '/eda/closing-price' }}"><i class="ri-stock-line"></i> Closing Price</a></li>
+                    <li class="nav-item"><a href="/eda/open-close" class="{{ 'active' if request.path == '/eda/open-close' }}"><i class="ri-exchange-line"></i> Open vs Close</a></li>
+                    <li class="nav-item"><a href="/eda/high-low" class="{{ 'active' if request.path == '/eda/high-low' }}"><i class="ri-arrow-up-down-line"></i> High-Low Range</a></li>
+                    <li class="nav-item"><a href="/eda/volume" class="{{ 'active' if request.path == '/eda/volume' }}"><i class="ri-bar-chart-2-line"></i> Volume</a></li>
+                    <li class="nav-item"><a href="/eda/distribution" class="{{ 'active' if request.path == '/eda/distribution' }}"><i class="ri-pie-chart-2-line"></i> Price Distribution</a></li>
+                    <li class="nav-item"><a href="/eda/boxplot" class="{{ 'active' if request.path == '/eda/boxplot' }}"><i class="ri-box-3-line"></i> Boxplot</a></li>
+                    <li class="nav-item"><a href="/eda/correlation" class="{{ 'active' if request.path == '/eda/correlation' }}"><i class="ri-grid-line"></i> Correlation Heatmap</a></li>
+                    <li class="nav-item"><a href="/eda/rolling-mean" class="{{ 'active' if request.path == '/eda/rolling-mean' }}"><i class="ri-time-line"></i> Rolling Mean</a></li>
+                    <li class="nav-item"><a href="/eda/daily-returns" class="{{ 'active' if request.path == '/eda/daily-returns' }}"><i class="ri-pulse-line"></i> Daily Returns</a></li>
+                    <li class="nav-item"><a href="/eda/cumulative-returns" class="{{ 'active' if request.path == '/eda/cumulative-returns' }}"><i class="ri-funds-line"></i> Cumulative Returns</a></li>
+                </ul>
+            </div>
+
+            <!-- PREPROCESSING -->
+            <div class="nav-section">
+                <div class="nav-section-title">Preprocessing</div>
+                <ul>
+                    <li class="nav-item"><a href="/prep/missing-values" class="{{ 'active' if request.path == '/prep/missing-values' }}"><i class="ri-eraser-line"></i> Missing Values</a></li>
+                    <li class="nav-item"><a href="/prep/feature-selection" class="{{ 'active' if request.path == '/prep/feature-selection' }}"><i class="ri-filter-2-line"></i> Feature Selection</a></li>
+                    <li class="nav-item"><a href="/prep/normalization" class="{{ 'active' if request.path == '/prep/normalization' }}"><i class="ri-contrast-2-line"></i> Normalization</a></li>
+                    <li class="nav-item"><a href="/prep/train-test-split" class="{{ 'active' if request.path == '/prep/train-test-split' }}"><i class="ri-scissors-cut-line"></i> Train-Test Split</a></li>
+                    <li class="nav-item"><a href="/prep/sequence-window" class="{{ 'active' if request.path == '/prep/sequence-window' }}"><i class="ri-layout-masonry-line"></i> Sequence Window</a></li>
+                    <li class="nav-item"><a href="/prep/scaling" class="{{ 'active' if request.path == '/prep/scaling' }}"><i class="ri-scales-3-line"></i> Feature Scaling</a></li>
+                    <li class="nav-item"><a href="/prep/distribution" class="{{ 'active' if request.path == '/prep/distribution' }}"><i class="ri-bar-chart-grouped-line"></i> Data Distribution</a></li>
+                </ul>
+            </div>
+
+            <!-- MODEL -->
+            <div class="nav-section">
+                <div class="nav-section-title">Model & Evaluation</div>
+                <ul>
+                    <li class="nav-item"><a href="/train-model" class="{{ 'active' if request.path == '/train-model' }}"><i class="ri-cpu-line"></i> Train Model</a></li>
+                    <li class="nav-item"><a href="/prediction" class="{{ 'active' if request.path == '/prediction' }}"><i class="ri-robot-2-line"></i> Prediction & Sentiment</a></li>
+                    <li class="nav-item"><a href="/metrics" class="{{ 'active' if request.path == '/metrics' }}"><i class="ri-medal-line"></i> Performance Metrics</a></li>
+                </ul>
+            </div>
+
+            <!-- INVESTMENT -->
+            <div class="nav-section">
+                <div class="nav-section-title">Investment</div>
+                <ul>
+                    <li class="nav-item"><a href="/invest-advisor" class="{{ 'active' if request.path == '/invest-advisor' }}"><i class="ri-funds-box-line"></i> Investment Advisor</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">{{ session.get('user', 'U')[0]|upper }}</div>
+                <div class="user-info">
+                    <div class="user-name">{{ session.get('user', 'User') }}</div>
+                    <div class="user-role">Analyst</div>
+                </div>
+                <a href="/logout" class="logout-btn" title="Logout"><i class="ri-logout-box-r-line"></i></a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                    <i class="ri-menu-line"></i>
+                </button>
+                <div>
+                    <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-search">
+                    <i class="ri-search-line"></i>
+                    <input type="text" id="globalSearch" placeholder="Search stocks (e.g., RELIANCE.NS, AAPL)" autocomplete="off">
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+                <div class="topbar-time" id="liveTime"></div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script>
+// Live Clock
+function updateTime() {
+    const now = new Date();
+    const opts = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+    document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-IN', opts);
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// Global Stock Search — instant top-5 autocomplete
+const searchInput = document.getElementById('globalSearch');
+const searchResults = document.getElementById('searchResults');
+let searchTimeout;
+let activeIdx = -1;
+
+function getTypeIcon(type) {
+    if (type === 'INDEX') return 'ri-line-chart-line';
+    if (type === 'CRYPTOCURRENCY') return 'ri-bit-coin-line';
+    return 'ri-stock-line';
+}
+
+function getTypeColor(type) {
+    if (type === 'INDEX') return '#f59e0b';
+    if (type === 'CRYPTOCURRENCY') return '#8b5cf6';
+    return '#3b82f6';
+}
+
+function renderResults(data) {
+    const items = data.slice(0, 5);
+    if (items.length === 0) {
+        searchResults.innerHTML = '<div style="padding:16px;color:var(--text-muted);font-size:13px;text-align:center;"><i class="ri-search-line" style="margin-right:6px;"></i>No results found</div>';
+    } else {
+        searchResults.innerHTML = items.map((item, i) =>
+            `<div class="search-result-item${i === activeIdx ? ' active' : ''}" data-idx="${i}" data-symbol="${item.symbol}"
+                  onmouseenter="setActive(${i})" onclick="goStock('${item.symbol}')">
+                <div class="search-result-left">
+                    <div class="search-result-icon" style="background:${getTypeColor(item.type)}15;color:${getTypeColor(item.type)}">
+                        <i class="${getTypeIcon(item.type)}"></i>
+                    </div>
+                    <div>
+                        <div class="search-result-symbol">${item.symbol}</div>
+                        <div class="search-result-name">${item.name}</div>
+                    </div>
+                </div>
+                <span class="search-result-exchange">${item.exchange || item.type}</span>
+            </div>`
+        ).join('');
+    }
+    searchResults.classList.add('show');
+    activeIdx = -1;
+}
+
+function setActive(idx) {
+    activeIdx = idx;
+    document.querySelectorAll('.search-result-item').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+    });
+}
+
+function goStock(symbol) {
+    window.location = '/stock/' + encodeURIComponent(symbol);
+}
+
+searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const q = this.value.trim();
+    if (q.length < 1) {
+        searchResults.classList.remove('show');
+        activeIdx = -1;
+        return;
+    }
+    // Very short debounce for instant feel
+    searchTimeout = setTimeout(() => {
+        fetch(`/api/search?q=${encodeURIComponent(q)}`)
+            .then(r => r.json())
+            .then(renderResults)
+            .catch(() => { searchResults.classList.remove('show'); });
+    }, 120);
+});
+
+searchInput.addEventListener('keydown', function(e) {
+    const items = searchResults.querySelectorAll('.search-result-item');
+    if (!items.length) {
+        if (e.key === 'Enter') {
+            const q = this.value.trim();
+            if (q) goStock(q);
+        }
+        return;
+    }
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = Math.min(activeIdx + 1, items.length - 1);
+        setActive(activeIdx);
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = Math.max(activeIdx - 1, 0);
+        setActive(activeIdx);
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeIdx >= 0 && items[activeIdx]) {
+            goStock(items[activeIdx].dataset.symbol);
+        } else {
+            const q = this.value.trim();
+            if (q) goStock(q);
+        }
+    } else if (e.key === 'Escape') {
+        searchResults.classList.remove('show');
+        activeIdx = -1;
+    }
+});
+
+// Show dropdown on focus if there's already text
+searchInput.addEventListener('focus', function() {
+    const q = this.value.trim();
+    if (q.length >= 1 && searchResults.innerHTML.trim()) {
+        searchResults.classList.add('show');
+    }
+});
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.topbar-search')) {
+        searchResults.classList.remove('show');
+        activeIdx = -1;
+    }
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

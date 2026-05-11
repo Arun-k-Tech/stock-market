@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Data Distribution After Preprocessing</h2>
+<p>
+    Histogram showing the distribution of Min–Max scaled closing prices.
+</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Data Distribution After Preprocessing"
+         style="width:700px;">
+{% endif %}
+
+{% endblock %}

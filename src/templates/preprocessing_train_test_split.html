@@ -1,0 +1,20 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Train–Test Split Visualization</h2>
+<p>
+    Time-based split of the dataset into training (80%) and testing (20%) subsets.
+</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Train Test Split Plot"
+         style="width:900px;">
+{% endif %}
+
+{% endblock %}

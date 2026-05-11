@@ -1,0 +1,97 @@
+{% extends "masterpage.html" %}
+{% block title %}Market Overview{% endblock %}
+{% block page_title %}Market Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Market Overview</h1>
+    <p>Live market indices, top gainers, and losers across major exchanges</p>
+</div>
+
+<!-- INDICES -->
+<div class="section-title"><i class="ri-global-line"></i> Market Indices</div>
+<div class="market-ticker mb-3">
+    {% for idx in indices %}
+    <div class="index-card" onclick="window.location='/stock/{{ idx.symbol }}'">
+        <div class="index-name">{{ idx.name }}</div>
+        <div class="index-price">{{ idx.price|fmt_price }}</div>
+        <div class="index-change {{ 'positive' if idx.change >= 0 else 'negative' }}">
+            <i class="ri-arrow-{{ 'up' if idx.change >= 0 else 'down' }}-s-fill"></i>
+            {{ idx.change|fmt_price }} ({{ idx.changePct }}%)
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid grid-2">
+    <!-- TOP GAINERS -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-arrow-up-circle-line text-green"></i> Top Gainers</div>
+                <div class="card-subtitle">Best performing NIFTY 50 stocks today</div>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Stock</th>
+                        <th class="number">Price</th>
+                        <th class="number">Change</th>
+                        <th class="number">% Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in gainers %}
+                    <tr onclick="window.location='/stock/{{ stock.symbol }}'" style="cursor:pointer;">
+                        <td>
+                            <div class="stock-name">{{ stock.name }}</div>
+                            <div class="stock-symbol">{{ stock.symbol }}</div>
+                        </td>
+                        <td class="number">{{ stock.price|fmt_price }}</td>
+                        <td class="number positive">+{{ stock.change|fmt_price }}</td>
+                        <td class="number"><span class="badge bg-green">+{{ stock.changePct }}%</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOP LOSERS -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-arrow-down-circle-line text-red"></i> Top Losers</div>
+                <div class="card-subtitle">Worst performing NIFTY 50 stocks today</div>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Stock</th>
+                        <th class="number">Price</th>
+                        <th class="number">Change</th>
+                        <th class="number">% Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in losers %}
+                    <tr onclick="window.location='/stock/{{ stock.symbol }}'" style="cursor:pointer;">
+                        <td>
+                            <div class="stock-name">{{ stock.name }}</div>
+                            <div class="stock-symbol">{{ stock.symbol }}</div>
+                        </td>
+                        <td class="number">{{ stock.price|fmt_price }}</td>
+                        <td class="number negative">{{ stock.change|fmt_price }}</td>
+                        <td class="number"><span class="badge bg-red">{{ stock.changePct }}%</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

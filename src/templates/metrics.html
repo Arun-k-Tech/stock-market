@@ -1,0 +1,109 @@
+{% extends "masterpage.html" %}
+{% block title %}Performance Metrics{% endblock %}
+{% block page_title %}Performance Metrics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-medal-line text-yellow"></i> Model Performance Metrics</h1>
+    <p>Comprehensive evaluation of the LSTM prediction model accuracy and reliability</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error">
+    <i class="ri-error-warning-line"></i> {{ error|safe }}
+    <div style="margin-top:8px;">
+        <a href="/dataset-creation" class="btn btn-sm btn-primary"><i class="ri-add-circle-line"></i> Create Dataset</a>
+        <a href="/train-model" class="btn btn-sm btn-secondary"><i class="ri-cpu-line"></i> Train Model</a>
+    </div>
+</div>
+{% else %}
+
+<!-- METRICS CARDS -->
+<div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom:24px;">
+    {% for name, value in metrics.items() %}
+    <div class="metric-card">
+        <div class="metric-name">{{ name }}</div>
+        <div class="metric-value" style="font-size:22px;">{{ value }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ERROR DISTRIBUTION CHART -->
+<div class="chart-container mb-3">
+    <div id="errorChart" class="plotly-chart"></div>
+</div>
+
+<!-- METRICS EXPLANATION -->
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-information-line text-blue"></i> Metric Definitions</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:2;">
+            <div class="stat-row">
+                <span class="stat-key"><strong>RMSE</strong></span>
+                <span class="stat-val" style="font-size:12px;">Root Mean Square Error - Average prediction deviation</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key"><strong>MAPE</strong></span>
+                <span class="stat-val" style="font-size:12px;">Mean Absolute Percentage Error - % deviation from actual</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key"><strong>SMAPE</strong></span>
+                <span class="stat-val" style="font-size:12px;">Symmetric MAPE - Balanced percentage error metric</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key"><strong>R² Score</strong></span>
+                <span class="stat-val" style="font-size:12px;">Coefficient of determination (1.0 = perfect fit)</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key"><strong>EVS</strong></span>
+                <span class="stat-val" style="font-size:12px;">Explained Variance Score (1.0 = perfect explanation)</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-key"><strong>MDA</strong></span>
+                <span class="stat-val" style="font-size:12px;">Mean Directional Accuracy - Correct trend prediction %</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-lightbulb-line text-yellow"></i> Interpretation Guide</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+            <p><strong>RMSE:</strong> Lower is better. Represents the average error in price units.</p>
+            <p><strong>MAPE &lt; 5%:</strong> <span class="badge bg-green">Excellent</span></p>
+            <p><strong>MAPE 5-10%:</strong> <span class="badge bg-yellow">Good</span></p>
+            <p><strong>MAPE &gt; 10%:</strong> <span class="badge bg-red">Needs Improvement</span></p>
+            <p style="margin-top:12px;"><strong>R² &gt; 0.95:</strong> <span class="badge bg-green">Strong fit</span></p>
+            <p><strong>R² 0.80-0.95:</strong> <span class="badge bg-yellow">Moderate fit</span></p>
+            <p><strong>R² &lt; 0.80:</strong> <span class="badge bg-red">Weak fit</span></p>
+            <p style="margin-top:12px;"><strong>MDA &gt; 0.60:</strong> Model predicts direction better than random chance.</p>
+            <p><strong>Error Distribution:</strong> Should be centered near 0 with minimal spread for good predictions.</p>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="/prediction" class="btn btn-primary"><i class="ri-robot-2-line"></i> Back to Prediction</a>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_json %}
+<script>
+var chartData = {{ chart_json|safe }};
+if (chartData && chartData.data) {
+    Plotly.newPlot('errorChart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+        displaylogo: false
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

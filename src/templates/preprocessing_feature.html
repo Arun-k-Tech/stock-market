@@ -1,0 +1,21 @@
+{% extends "masterpage.html" %}
+
+{% block content %}
+
+<h2>Feature Selection</h2>
+<p>
+    Feature importance visualization based on statistical variance.
+    Features with higher variance contribute more information to the model.
+</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;"><strong>{{ error }}</strong></p>
+{% else %}
+    <img src="{{ url_for('static', filename=graph_image) }}"
+         alt="Feature Selection Variance Plot"
+         style="width:700px;">
+{% endif %}
+
+{% endblock %}

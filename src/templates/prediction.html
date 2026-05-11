@@ -1,0 +1,113 @@
+{% extends "masterpage.html" %}
+{% block title %}Prediction & Sentiment{% endblock %}
+{% block page_title %}Prediction & Sentiment{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="ri-robot-2-line text-purple"></i> AI Prediction & Sentiment Analysis</h1>
+    <p>LSTM neural network predictions combined with news sentiment scoring</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error">
+    <i class="ri-error-warning-line"></i> {{ error|safe }}
+    <div style="margin-top:8px;">
+        <a href="/dataset-creation" class="btn btn-sm btn-primary"><i class="ri-add-circle-line"></i> Create Dataset</a>
+        <a href="/train-model" class="btn btn-sm btn-secondary"><i class="ri-cpu-line"></i> Train Model</a>
+    </div>
+</div>
+{% else %}
+
+<!-- QUICK METRICS -->
+<div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom:24px;">
+    <div class="metric-card">
+        <div class="metric-name">RMSE</div>
+        <div class="metric-value">{{ rmse }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">R² Score</div>
+        <div class="metric-value" style="color:var(--accent-green);">{{ r2 }}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-name">MAPE</div>
+        <div class="metric-value">{{ mape }}%</div>
+    </div>
+</div>
+
+<!-- PREDICTION CHART -->
+<div class="chart-container mb-3">
+    <div id="predChart" class="plotly-chart"></div>
+</div>
+
+<div class="grid grid-2">
+    <!-- SENTIMENT ANALYSIS -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-emotion-line text-yellow"></i> Sentiment Analysis</div>
+                <div class="card-subtitle">{{ symbol }} - News-based keyword sentiment</div>
+            </div>
+            <span class="badge {{ 'bg-green' if sentiment_label == 'Positive' else ('bg-red' if sentiment_label == 'Negative' else 'bg-yellow') }}" style="font-size:13px;padding:6px 14px;">
+                {{ direction }}
+            </span>
+        </div>
+
+        <!-- SENTIMENT CARDS -->
+        <div class="sentiment-section">
+            <div class="sentiment-card" style="border-color: {{ 'var(--accent-green)' if sentiment_label == 'Positive' else ('var(--accent-red)' if sentiment_label == 'Negative' else 'var(--accent-yellow)') }};">
+                <div class="sentiment-icon">
+                    {% if sentiment_label == 'Positive' %}📈{% elif sentiment_label == 'Negative' %}📉{% else %}📊{% endif %}
+                </div>
+                <div class="sentiment-label" style="color: {{ 'var(--accent-green)' if sentiment_label == 'Positive' else ('var(--accent-red)' if sentiment_label == 'Negative' else 'var(--accent-yellow)') }};">
+                    {{ sentiment_label }}
+                </div>
+                <div class="sentiment-score">{{ sentiment_score }}</div>
+            </div>
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+            Score range: -1.0 (Bearish) to +1.0 (Bullish)
+        </div>
+    </div>
+
+    <!-- NEWS HEADLINES -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><i class="ri-newspaper-line text-blue"></i> Recent Headlines</div>
+                <div class="card-subtitle">Used for sentiment scoring</div>
+            </div>
+        </div>
+        <div class="news-list">
+            {% for headline in headlines %}
+            <div class="news-item">
+                <div class="news-title">{{ headline }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="/metrics" class="btn btn-primary"><i class="ri-medal-line"></i> View Detailed Metrics</a>
+    <a href="/dataset-creation" class="btn btn-secondary"><i class="ri-refresh-line"></i> Change Dataset</a>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if chart_json %}
+<script>
+var chartData = {{ chart_json|safe }};
+if (chartData && chartData.data) {
+    Plotly.newPlot('predChart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+        displaylogo: false
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

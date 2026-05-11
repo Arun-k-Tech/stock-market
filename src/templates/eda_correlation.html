@@ -1,0 +1,12 @@
+{% extends "masterpage.html" %}
+{% block content %}
+
+<h2>Correlation Heatmap (OHLCV)</h2>
+
+{% if error %}
+<p style="color:red;">{{ error }}</p>
+{% else %}
+<img src="{{ url_for('static', filename=graph_image) }}" style="width:800px;">
+{% endif %}
+
+{% endblock %}
